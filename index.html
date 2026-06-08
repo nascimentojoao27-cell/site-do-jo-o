@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexuxPlay Games • Loja Premium de Jogos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --neon-cyan: #22f3ff;
+            --neon-violet: #c084fc;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .font-display {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            font-weight: 600;
+        }
+
+        .neon-text {
+            text-shadow: 0 0 10px rgb(34 243 255 / 0.5),
+                        0 0 20px rgb(34 243 255 / 0.3);
+        }
+
+        .neon-cyan {
+            box-shadow: 0 0 15px #22f3ff,
+                        0 0 30px #22f3ff;
+        }
+
+        .neon-violet {
+            box-shadow: 0 0 15px #c084fc,
+                        0 0 30px #c084fc;
+        }
+
+        .game-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .game-card:hover {
+            transform: translateY(-8px) scale(1.01);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 
+                       0 8px 10px -6px rgb(0 0 0 / 0.1),
+                       0 0 25px rgb(34 243 255 / 0.1);
+        }
+
+        .section-header {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-header:after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 60%;
+            height: 3px;
+            background: linear-gradient(to right, #22f3ff, #c084fc);
+            border-radius: 9999px;
+        }
+
+        .filter-tab {
+            transition: all 0.2s ease;
+        }
+        
+        .filter-tab.active {
+            background-color: #22f3ff;
+            color: #0f0f23;
+            font-weight: 600;
+            box-shadow: 0 0 15px #22f3ff;
+        }
+
+        .modal {
+            animation: modalPop 0.3s ease forwards;
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .cart-slide {
+            animation: slideIn 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+
+        .neon-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .neon-button:hover {
+            box-shadow: 0 0 20px #22f3ff;
+            transform: translateY(-2px);
+        }
+
+        .game-image {
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                       box-shadow 0.3s ease;
+        }
+        
+        .game-card:hover .game-image {
+            transform: scale(1.08);
+        }
+
+        .cyber-grid {
+            background-image: 
+                linear-gradient(rgba(34, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(34, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        .toast {
+            animation: toastSlide 0.3s ease forwards;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white overflow-x-hidden">
+    <!-- NAVBAR -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-zinc-950/95 backdrop-blur-lg border-b border-white/10">
+        <div class="max-w-screen-2xl mx-auto">
+            <div class="px-8 py-5 flex items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center gap-x-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#22f3ff] via-[#c084fc] to-[#22f3ff] flex items-center justify-center">
+                        <span class="text-zinc-950 font-black text-3xl tracking-tighter">N</span>
+                    </div>
+                    <div>
+                        <span class="font-display text-3xl font-bold tracking-tighter">NexuxPlay</span>
+                        <span class="text-[#22f3ff] font-bold text-xl">Games</span>
+                    </div>
+                </div>
+
+                <!-- Menu -->
+                <div class="hidden md:flex items-center gap-x-8 text-sm font-medium">
+                    <a href="#jogos" class="hover:text-[#22f3ff] transition-colors">Explorar Jogos</a>
+                    <a href="#por-que" class="hover:text-[#22f3ff] transition-colors">Por que NexuxPlay?</a>
+                    <a href="#contato" class="hover:text-[#22f3ff] transition-colors">Contato</a>
+                </div>
+
+                <!-- Cart -->
+                <div class="flex items-center gap-x-4">
+                    <div onclick="showCart()" 
+                         class="flex items-center gap-x-2 px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer transition-all active:scale-95">
+                        <div class="relative">
+                            <i class="fa-solid fa-shopping-cart text-xl"></i>
+                            <div id="cart-count" 
+                                 class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1.5 flex items-center justify-center text-[10px] font-bold bg-[#22f3ff] text-zinc-950 rounded-full">
+                                0
+                            </div>
+                        </div>
+                        <span class="hidden sm:inline font-medium text-sm">Carrinho</span>
+                    </div>
+                    
+                    <!-- Mobile menu -->
+                    <div class="md:hidden">
+                        <button class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                            <i class="fa-solid fa-bars text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header class="relative min-h-[100dvh] flex items-center pt-16 cyber-grid">
+        <div class="max-w-screen-2xl mx-auto px-8 relative z-10">
+            <div class="max-w-3xl">
+                <div class="inline-flex items-center gap-x-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 mb-6">
+                    <div class="w-2 h-2 bg-[#22f3ff] rounded-full animate-pulse"></div>
+                    <span class="text-sm font-medium tracking-wider">EDIÇÃO 2026 • MAIS DE 1.2 MILHÃO DE JOGADORES</span>
+                </div>
+                
+                <h1 class="font-display text-7xl md:text-8xl leading-[0.9] tracking-tighter font-bold mb-4">
+                    O FUTURO<br>
+                    <span class="bg-gradient-to-r from-[#22f3ff] via-[#c084fc] to-[#22f3ff] bg-clip-text text-transparent">DOS GAMES</span><br>
+                    COMEÇA AQUI.
+                </h1>
+                
+                <p class="max-w-md text-xl text-white/70 mb-10">
+                    Jogos premium com entrega instantânea, edições exclusivas e experiências que você nunca viu antes.
+                </p>
+                
+                <div class="flex flex-wrap gap-4">
+                    <button onclick="document.getElementById('jogos').scrollIntoView({ behavior: 'smooth' })" 
+                            class="neon-button px-9 py-4 rounded-3xl bg-white text-zinc-950 font-semibold flex items-center gap-x-3 text-lg hover:bg-[#22f3ff]">
+                        <span>Explorar Catálogo</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    
+                    <button onclick="showNexuxPassModal()" 
+                            class="px-8 py-4 rounded-3xl border border-white/30 hover:bg-white/5 font-medium flex items-center gap-x-3 text-lg transition-colors">
+                        <i class="fa-solid fa-crown text-[#c084fc]"></i>
+                        <span>Conhecer NexuxPass</span>
+                    </button>
+                </div>
+                
+                <div class="flex items-center gap-x-8 mt-12">
+                    <div>
+                        <div class="flex -space-x-3">
+                            <div class="w-8 h-8 rounded-full border-2 border-zinc-950 overflow-hidden"><img src="https://picsum.photos/id/1005/32/32" class="w-full h-full object-cover"></div>
+                            <div class="w-8 h-8 rounded-full border-2 border-zinc-950 overflow-hidden"><img src="https://picsum.photos/id/1011/32/32" class="w-full h-full object-cover"></div>
+                            <div class="w-8 h-8 rounded-full border-2 border-zinc-950 overflow-hidden"><img src="https://picsum.photos/id/1009/32/32" class="w-full h-full object-cover"></div>
+                        </div>
+                    </div>
+                    <div class="text-sm">
+                        <span class="font-semibold">+87.492</span> avaliações 5 estrelas<br>
+                        <span class="text-white/50">este mês</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Hero visual element -->
+        <div class="absolute right-0 bottom-0 hidden xl:block w-5/12 h-[85%]">
+            <div class="relative h-full w-full">
+                <div class="absolute inset-0 bg-gradient-to-l from-zinc-950 via-zinc-950/80 to-transparent z-10"></div>
+                <img src="https://picsum.photos/id/1016/1200/1400" 
+                     class="w-full h-full object-cover opacity-60" alt="Futuristic gaming setup">
+                <div class="absolute inset-0 bg-[radial-gradient(#22f3ff_0.8px,transparent_1px)] bg-[length:4px_4px] opacity-10"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- STATS BAR -->
+    <div class="border-y border-white/10 bg-zinc-900/50">
+        <div class="max-w-screen-2xl mx-auto px-8 py-5 grid grid-cols-2 md:grid-cols-4 gap-y-4 text-center">
+            <div>
+                <div class="font-display text-4xl font-bold">1.284.391</div>
+                <div class="text-sm text-white/60">Jogos vendidos</div>
+            </div>
+            <div>
+                <div class="font-display text-4xl font-bold">98.4k</div>
+                <div class="text-sm text-white/60">Jogadores online agora</div>
+            </div>
+            <div>
+                <div class="font-display text-4xl font-bold">4.98</div>
+                <div class="text-sm text-white/60">Avaliação média</div>
+            </div>
+            <div>
+                <div class="font-display text-4xl font-bold">142</div>
+                <div class="text-sm text-white/60">Países atendidos</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POR QUE NEXUXPLAY -->
+    <section id="por-que" class="max-w-screen-2xl mx-auto px-8 py-20">
+        <div class="text-center mb-12">
+            <span class="px-4 py-1 text-xs tracking-[3px] font-medium bg-white/5 rounded-full border border-white/10">POR QUE ESCOLHER A NEXUXPLAY</span>
+            <h2 class="font-display text-5xl tracking-tighter mt-3">Experiência premium em cada detalhe</h2>
+        </div>
+        
+        <div class="grid md:grid-cols-3 gap-6">
+            <div class="bg-zinc-900 border border-white/10 rounded-3xl p-8">
+                <div class="w-12 h-12 flex items-center justify-center rounded-2xl bg-[#22f3ff]/10 text-[#22f3ff] mb-6">
+                    <i class="fa-solid fa-bolt text-3xl"></i>
+                </div>
+                <h3 class="font-semibold text-2xl mb-3">Entrega Instantânea</h3>
+                <p class="text-white/70">Baixe e jogue em menos de 30 segundos após a compra. Sem esperas, sem filas.</p>
+            </div>
+            <div class="bg-zinc-900 border border-white/10 rounded-3xl p-8">
+                <div class="w-12 h-12 flex items-center justify-center rounded-2xl bg-[#c084fc]/10 text-[#c084fc] mb-6">
+                    <i class="fa-solid fa-shield-halved text-3xl"></i>
+                </div>
+                <h3 class="font-semibold text-2xl mb-3">Garantia Nexux</h3>
+                <p class="text-white/70">30 dias de garantia total. Não gostou? Devolvemos 100% do valor sem perguntas.</p>
+            </div>
+            <div class="bg-zinc-900 border border-white/10 rounded-3xl p-8">
+                <div class="w-12 h-12 flex items-center justify-center rounded-2xl bg-[#22f3ff]/10 text-[#22f3ff] mb-6">
+                    <i class="fa-solid fa-users text-3xl"></i>
+                </div>
+                <h3 class="font-semibold text-2xl mb-3">Comunidade Exclusiva</h3>
+                <p class="text-white/70">Acesso ao Discord premium com devs, eventos exclusivos e beta tests de novos jogos.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- GAMES SECTION -->
+    <section id="jogos" class="max-w-screen-2xl mx-auto px-8 pb-20">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-y-4">
+            <div>
+                <span class="text-[#22f3ff] text-sm font-medium tracking-widest">CATÁLOGO 2026</span>
+                <h2 class="font-display text-6xl tracking-tighter">Nossos Jogos</h2>
+            </div>
+            
+            <!-- Search -->
+            <div class="relative w-full md:w-80">
+                <input id="search-input" type="text" placeholder="Buscar jogos..." 
+                       onkeyup="filterGames()"
+                       class="w-full bg-zinc-900 border border-white/10 focus:border-[#22f3ff] transition-colors pl-11 py-3.5 rounded-2xl text-sm outline-none">
+                <i class="fa-solid fa-search absolute left-4 top-4 text-white/40"></i>
+            </div>
+        </div>
+
+        <!-- FILTER TABS -->
+        <div class="flex flex-wrap gap-2 mb-8" id="filter-tabs">
+            <button onclick="filterByGenre('all')" class="filter-tab active px-6 py-2 text-sm font-medium rounded-2xl bg-white text-zinc-950">Todos</button>
+            <button onclick="filterByGenre('Corrida')" class="filter-tab px-6 py-2 text-sm font-medium rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10">Corrida</button>
+            <button onclick="filterByGenre('FPS')" class="filter-tab px-6 py-2 text-sm font-medium rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10">FPS</button>
+            <button onclick="filterByGenre('Aventura')" class="filter-tab px-6 py-2 text-sm font-medium rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10">Aventura</button>
+            <button onclick="filterByGenre('Ação')" class="filter-tab px-6 py-2 text-sm font-medium rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10">Ação</button>
+            <button onclick="filterByGenre('Estratégia')" class="filter-tab px-6 py-2 text-sm font-medium rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10">Estratégia</button>
+            <button onclick="filterByGenre('Indie')" class="filter-tab px-6 py-2 text-sm font-medium rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10">Indie</button>
+        </div>
+
+        <!-- GAMES GRID -->
+        <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+            <!-- Populated by JavaScript -->
+        </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contato" class="bg-zinc-900 border-t border-white/10">
+        <div class="max-w-screen-2xl mx-auto px-8 py-16">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="font-display text-5xl tracking-tighter mb-4">Vamos conversar?</h2>
+                    <p class="text-lg text-white/70 max-w-md">Nossa equipe está disponível 24 horas por dia para ajudar você com qualquer dúvida.</p>
+                    
+                    <div class="mt-8 space-y-4 text-sm">
+                        <div class="flex items-center gap-x-4">
+                            <i class="fa-solid fa-envelope w-5 text-[#22f3ff]"></i>
+                            <span>contato@nexuxplay.games</span>
+                        </div>
+                        <div class="flex items-center gap-x-4">
+                            <i class="fa-solid fa-phone w-5 text-[#22f3ff]"></i>
+                            <span>+55 11 4002-8922</span>
+                        </div>
+                        <div class="flex items-center gap-x-4">
+                            <i class="fa-solid fa-map-marker-alt w-5 text-[#22f3ff]"></i>
+                            <span>Av. das Estrelas, 2048 — Neo São Paulo, SP</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-zinc-950 border border-white/10 rounded-3xl p-8">
+                    <form onsubmit="submitContactForm(event)">
+                        <div class="grid grid-cols-1 gap-5">
+                            <input type="text" placeholder="Seu nome" class="bg-zinc-900 border border-white/10 rounded-2xl px-5 py-3.5 text-sm outline-none focus:border-[#22f3ff]">
+                            <input type="email" placeholder="Seu melhor email" class="bg-zinc-900 border border-white/10 rounded-2xl px-5 py-3.5 text-sm outline-none focus:border-[#22f3ff]">
+                            <textarea placeholder="Como podemos ajudar?" rows="4" class="bg-zinc-900 border border-white/10 rounded-3xl px-5 py-3.5 text-sm outline-none resize-y focus:border-[#22f3ff]"></textarea>
+                            
+                            <button type="submit" 
+                                    class="neon-button w-full py-4 rounded-3xl bg-gradient-to-r from-[#22f3ff] to-[#c084fc] text-zinc-950 font-semibold text-lg">
+                                Enviar Mensagem
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-white/10 py-8">
+        <div class="max-w-screen-2xl mx-auto px-8 flex flex-col md:flex-row justify-between items-center gap-y-4 text-sm text-white/50">
+            <div>© 2026 NexuxPlay Games. Todos os direitos reservados.</div>
+            <div class="flex gap-x-6">
+                <a href="#" class="hover:text-white transition-colors">Termos</a>
+                <a href="#" class="hover:text-white transition-colors">Privacidade</a>
+                <a href="#" class="hover:text-white transition-colors">Suporte</a>
+            </div>
+            <div class="flex gap-x-5 text-lg">
+                <i class="fa-brands fa-discord cursor-pointer hover:text-[#22f3ff]"></i>
+                <i class="fa-brands fa-twitter cursor-pointer hover:text-[#22f3ff]"></i>
+                <i class="fa-brands fa-instagram cursor-pointer hover:text-[#22f3ff]"></i>
+            </div>
+        </div>
+    </footer>
+
+    <!-- GAME DETAILS MODAL -->
+    <div id="game-modal" onclick="if (event.target.id === 'game-modal') hideGameModal()" 
+         class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="modal bg-zinc-900 border border-white/10 rounded-3xl max-w-4xl w-full max-h-[92dvh] overflow-hidden flex flex-col">
+            
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between px-8 py-5 border-b border-white/10">
+                <div id="modal-genre-badge" 
+                     class="px-4 py-1 text-xs font-bold tracking-wider rounded-full bg-white/10"></div>
+                <button onclick="hideGameModal()" class="text-2xl leading-none text-white/60 hover:text-white">×</button>
+            </div>
+            
+            <div class="flex-1 overflow-auto p-8">
+                <div class="grid md:grid-cols-5 gap-8">
+                    <!-- Image -->
+                    <div class="md:col-span-3">
+                        <img id="modal-image" class="w-full aspect-video object-cover rounded-2xl shadow-2xl" alt="">
+                    </div>
+                    
+                    <div class="md:col-span-2 space-y-6">
+                        <div>
+                            <h3 id="modal-title" class="font-display text-4xl tracking-tighter"></h3>
+                            <div class="flex items-center gap-x-3 mt-2">
+                                <div id="modal-rating" class="flex items-center text-sm"></div>
+                                <span id="modal-reviews" class="text-xs text-white/50"></span>
+                            </div>
+                        </div>
+                        
+                        <div id="modal-short-desc" class="text-white/80 leading-relaxed"></div>
+                    </div>
+                </div>
+                
+                <div class="mt-8">
+                    <h4 class="font-semibold mb-3 text-lg">Sobre o jogo</h4>
+                    <p id="modal-full-desc" class="text-white/70 leading-relaxed"></p>
+                </div>
+                
+                <!-- Editions -->
+                <div class="mt-10">
+                    <h4 class="font-semibold mb-5 text-lg">Escolha sua edição</h4>
+                    
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <!-- Standard Edition -->
+                        <div onclick="selectEdition(this, 'Padrão')" id="edition-standard"
+                             class="cursor-pointer border border-white/20 hover:border-[#22f3ff] transition-all rounded-3xl p-6 group">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <div class="font-bold text-xl">Edição Padrão</div>
+                                    <div class="text-[#22f3ff] font-medium text-3xl mt-1" id="modal-price-standard"></div>
+                                </div>
+                                <i class="fa-solid fa-check-circle text-2xl text-[#22f3ff] hidden group-[.selected]:block"></i>
+                            </div>
+                            <ul class="text-sm space-y-1.5 text-white/70">
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-xs"></i> Jogo completo</li>
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-xs"></i> Modo multiplayer online</li>
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-xs"></i> Atualizações gratuitas</li>
+                            </ul>
+                        </div>
+                        
+                        <!-- Deluxe Edition -->
+                        <div onclick="selectEdition(this, 'Deluxe')" id="edition-deluxe"
+                             class="cursor-pointer border-2 border-[#c084fc] relative rounded-3xl p-6 group">
+                            <div class="absolute -top-3 right-6 bg-[#c084fc] text-zinc-950 text-xs font-bold px-4 py-0.5 rounded-full">MAIS ESCOLHIDA</div>
+                            
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <div class="font-bold text-xl">Edição Deluxe</div>
+                                    <div class="text-[#c084fc] font-medium text-3xl mt-1" id="modal-price-deluxe"></div>
+                                </div>
+                                <i class="fa-solid fa-check-circle text-2xl text-[#c084fc] hidden group-[.selected]:block"></i>
+                            </div>
+                            
+                            <ul class="text-sm space-y-1.5 text-white/70">
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-xs"></i> Tudo da edição Padrão</li>
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-xs"></i> Trilha sonora oficial</li>
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-xs"></i> Skins e itens exclusivos</li>
+                                <li class="flex items-center gap-x-2"><i class="fa-solid fa-check text-xs"></i> Acesso antecipado a DLCs</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="px-8 py-6 border-t border-white/10 flex gap-4">
+                <button onclick="addSelectedEditionToCart()" 
+                        class="flex-1 neon-button py-4 rounded-3xl bg-white text-zinc-950 font-bold text-lg">
+                    Adicionar ao Carrinho
+                </button>
+                <button onclick="hideGameModal()" 
+                        class="px-10 py-4 rounded-3xl border border-white/30 font-medium hover:bg-white/5">
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CART MODAL -->
+    <div id="cart-modal" onclick="if (event.target.id === 'cart-modal') hideCart()" 
+         class="hidden fixed inset-0 bg-black/70 z-[70] flex justify-end">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="cart-slide w-full max-w-md bg-zinc-900 border-l border-white/10 h-full flex flex-col">
+            
+            <div class="px-6 py-5 border-b border-white/10 flex items-center justify-between">
+                <div class="font-display text-2xl font-bold">Seu Carrinho</div>
+                <button onclick="hideCart()" class="text-3xl leading-none text-white/50 hover:text-white">×</button>
+            </div>
+            
+            <div id="cart-items" class="flex-1 overflow-auto p-6 space-y-4">
+                <!-- Populated dynamically -->
+            </div>
+            
+            <div class="p-6 border-t border-white/10 bg-zinc-950">
+                <div class="flex justify-between items-baseline mb-6 px-1">
+                    <div class="text-lg">Total</div>
+                    <div id="cart-total" class="font-display text-4xl font-bold text-[#22f3ff]"></div>
+                </div>
+                
+                <div class="space-y-3">
+                    <button onclick="checkout()" 
+                            class="w-full py-4 bg-white text-zinc-950 font-bold rounded-3xl text-lg active:scale-[0.985] transition-transform">
+                        Finalizar Compra
+                    </button>
+                    <button onclick="hideCart()" 
+                            class="w-full py-3.5 text-sm font-medium border border-white/20 rounded-3xl hover:bg-white/5">
+                        Continuar Comprando
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUCCESS MODAL -->
+    <div id="success-modal" onclick="if (event.target.id === 'success-modal') hideSuccessModal()" 
+         class="hidden fixed inset-0 bg-black/80 z-[80] flex items-center justify-center p-4">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="modal bg-zinc-900 border border-white/10 rounded-3xl max-w-md w-full p-10 text-center">
+            
+            <div class="mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-[#22f3ff] to-[#c084fc] flex items-center justify-center mb-6">
+                <i class="fa-solid fa-check text-4xl text-zinc-950"></i>
+            </div>
+            
+            <h3 class="font-display text-4xl tracking-tighter mb-2">Compra Confirmada!</h3>
+            <p class="text-white/70 mb-6">Obrigado por escolher a NexuxPlay. Seus jogos estão prontos para download.</p>
+            
+            <div class="bg-zinc-950 border border-white/10 rounded-2xl p-4 mb-8 text-left text-sm">
+                <div class="flex justify-between">
+                    <span class="text-white/60">Pedido</span>
+                    <span id="order-number" class="font-mono font-bold"></span>
+                </div>
+                <div class="flex justify-between mt-1">
+                    <span class="text-white/60">Status</span>
+                    <span class="text-emerald-400 font-medium">Confirmado</span>
+                </div>
+            </div>
+            
+            <button onclick="hideSuccessModal()" 
+                    class="w-full py-4 rounded-3xl bg-white text-zinc-950 font-bold text-lg">
+                Voltar para a loja
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Tailwind config
+        function initTailwind() {
+            document.documentElement.style.setProperty('--accent', '#22f3ff');
+        }
+        
+        // Games Data
+        let games = [
+            {
+                id: 1,
+                title: "Nexus Overdrive",
+                genre: "Corrida",
+                shortDesc: "Corrida cyberpunk em alta velocidade pelas megacidades neon.",
+                fullDesc: "Nexus Overdrive transporta você para 2087. Pilotando veículos de alta tecnologia em pistas flutuantes cheias de neon e perigos. Física realista, multiplayer competitivo e modo história cinematográfico. A adrenalina que você sempre sonhou.",
+                price: 89.90,
+                deluxePrice: 129.90,
+                image: "https://picsum.photos/id/1016/800/450",
+                rating: 4.9,
+                reviews: 18420,
+                isNew: true
+            },
+            {
+                id: 2,
+                title: "Voidwalkers",
+                genre: "FPS",
+                shortDesc: "FPS imersivo em dimensões desconhecidas contra entidades cósmicas.",
+                fullDesc: "Mergulhe em universos paralelos e lute contra criaturas que desafiam a compreensão humana. Com combate fluido, armas inovadoras e uma campanha com múltiplos finais, Voidwalkers redefine o gênero FPS.",
+                price: 99.90,
+                deluxePrice: 149.90,
+                image: "https://picsum.photos/id/160/800/450",
+                rating: 4.7,
+                reviews: 12380,
+                isNew: false
+            },
+            {
+                id: 3,
+                title: "Neon Echoes",
+                genre: "Aventura",
+                shortDesc: "Uma jornada emocional através de memórias digitais em um mundo decadente.",
+                fullDesc: "Explore uma cidade cyberpunk decadente enquanto reconstrói memórias fragmentadas. Uma narrativa profunda, escolhas que importam e uma trilha sonora inesquecível. Uma experiência que permanece com você muito depois do final.",
+                price: 69.90,
+                deluxePrice: 99.90,
+                image: "https://picsum.photos/id/201/800/450",
+                rating: 4.8,
+                reviews: 8720,
+                isNew: true
+            },
+            {
+                id: 4,
+                title: "Synthwave Siege",
+                genre: "Ação",
+                shortDesc: "Defenda a cidade dos ataques de drones em atmosfera retrô-futurista.",
+                fullDesc: "1980s encontra 2080. Defenda Neo-Tokyo de ondas de drones hostis com armas e veículos inspirados nos anos 80. Combate intenso, trilha sonora synthwave original e modo cooperativo local e online.",
+                price: 79.90,
+                deluxePrice: 119.90,
+                image: "https://picsum.photos/id/251/800/450",
+                rating: 4.6,
+                reviews: 6540,
+                isNew: false
+            },
+            {
+                id: 5,
+                title: "Quantum Drift",
+                genre: "Estratégia",
+                shortDesc: "Construa impérios interdimensionais e domine o tempo e o espaço.",
+                fullDesc: "Jogo de estratégia em tempo real com mecânicas de manipulação temporal. Construa civilizações, viaje entre dimensões e tome decisões que alteram o curso da história. Profundidade tática para jogadores exigentes.",
+                price: 59.90,
+                deluxePrice: 89.90,
+                image: "https://picsum.photos/id/133/800/450",
+                rating: 4.5,
+                reviews: 4210,
+                isNew: false
+            },
+            {
+                id: 6,
+                title: "Pixel Nexus",
+                genre: "Indie",
+                shortDesc: "Aventura pixel art única que explora os limites da realidade e ficção.",
+                fullDesc: "Uma obra-prima indie que mistura puzzle, exploração e narrativa experimental. Cada pixel conta uma história. Múltiplas camadas de realidade, segredos escondidos e um final que vai te deixar pensando por semanas.",
+                price: 39.90,
+                deluxePrice: 59.90,
+                image: "https://picsum.photos/id/180/800/450",
+                rating: 4.9,
+                reviews: 2890,
+                isNew: true
+            }
+        ]
+        
+        let cart = []
+        let currentGame = null
+        let selectedEdition = null
+        let currentFilter = 'all'
+        
+        // Render all games
+        function renderGames(filteredGames = null) {
+            const container = document.getElementById('games-grid')
+            container.innerHTML = ''
+            
+            const toRender = filteredGames || games
+            
+            toRender.forEach(game => {
+                const card = document.createElement('div')
+                card.className = `game-card bg-zinc-900 border border-white/10 rounded-3xl overflow-hidden flex flex-col h-full`
+                
+                card.innerHTML = `
+                    <div class="relative">
+                        <img src="${game.image}" class="w-full h-48 object-cover game-image" alt="${game.title}">
+                        
+                        ${game.isNew ? `
+                            <div class="absolute top-4 left-4 px-3 py-1 bg-[#22f3ff] text-zinc-950 text-xs font-black tracking-wider rounded-full">NOVO</div>
+                        ` : ''}
+                        
+                        <div class="absolute top-4 right-4 px-2.5 py-1 bg-black/70 backdrop-blur-md rounded-full flex items-center gap-x-1 text-xs">
+                            <i class="fa-solid fa-star text-yellow-400"></i>
+                            <span class="font-bold">${game.rating}</span>
+                        </div>
+                        
+                        <div class="absolute bottom-4 left-4">
+                            <span class="px-3 py-px text-[10px] font-bold tracking-wider bg-white/90 text-zinc-950 rounded">${game.genre}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="p-5 flex flex-col flex-1">
+                        <h3 class="font-display text-2xl tracking-tighter font-bold mb-1.5">${game.title}</h3>
+                        <p class="text-sm text-white/70 line-clamp-2 flex-1">${game.shortDesc}</p>
+                        
+                        <div class="mt-auto pt-4 flex items-end justify-between">
+                            <div>
+                                <span class="text-xs text-white/50">A PARTIR DE</span>
+                                <div class="font-display text-3xl font-bold tracking-tighter">R$ ${game.price.toFixed(2).replace('.', ',')}</div>
+                            </div>
+                            
+                            <div class="flex flex-col gap-y-2">
+                                <button onclick="quickAddToCart(${game.id}, event)" 
+                                        class="neon-button px-5 py-2.5 text-sm font-bold bg-white text-zinc-950 rounded-2xl active:scale-95 transition-all">
+                                    Comprar
+                                </button>
+                                
+                                <button onclick="showGameModal(${game.id}, event)" 
+                                        class="text-xs font-medium text-white/60 hover:text-white transition-colors px-1">
+                                    Ver detalhes e edições →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `
+                
+                container.appendChild(card)
+            })
+        }
+        
+        // Filter games
+        function filterGames() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase()
+            
+            let filtered = games
+            
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(g => g.genre === currentFilter)
+            }
+            
+            if (searchTerm) {
+                filtered = filtered.filter(g => 
+                    g.title.toLowerCase().includes(searchTerm) || 
+                    g.shortDesc.toLowerCase().includes(searchTerm) ||
+                    g.genre.toLowerCase().includes(searchTerm)
+                )
+            }
+            
+            renderGames(filtered)
+        }
+        
+        function filterByGenre(genre) {
+            currentFilter = genre
+            
+            // Update active tab
+            document.querySelectorAll('#filter-tabs button').forEach(btn => {
+                btn.classList.remove('active', 'bg-white', 'text-zinc-950')
+                btn.classList.add('bg-white/5', 'hover:bg-white/10', 'border', 'border-white/10')
+                
+                if ((genre === 'all' && btn.textContent === 'Todos') || 
+                    btn.textContent === genre) {
+                    btn.classList.add('active', 'bg-white', 'text-zinc-950')
+                    btn.classList.remove('bg-white/5', 'hover:bg-white/10', 'border', 'border-white/10')
+                }
+            })
+            
+            filterGames()
+        }
+        
+        // Show game modal
+        function showGameModal(gameId, e) {
+            if (e) e.stopImmediatePropagation()
+            
+            currentGame = games.find(g => g.id === gameId)
+            if (!currentGame) return
+            
+            // Fill modal
+            document.getElementById('modal-image').src = currentGame.image
+            document.getElementById('modal-title').textContent = currentGame.title
+            document.getElementById('modal-genre-badge').innerHTML = `<span class="px-3 py-1 text-xs font-black tracking-wider">${currentGame.genre}</span>`
+            document.getElementById('modal-short-desc').textContent = currentGame.shortDesc
+            document.getElementById('modal-full-desc').textContent = currentGame.fullDesc
+            
+            // Rating
+            const ratingEl = document.getElementById('modal-rating')
+            ratingEl.innerHTML = `
+                <div class="flex items-center gap-x-px text-yellow-400">
+                    ${Array(5).fill().map((_, i) => 
+                        `<i class="fa-solid fa-star ${i < Math.floor(currentGame.rating) ? '' : 'fa-regular'}"></i>`
+                    ).join('')}
+                </div>
+                <span class="ml-2 font-bold">${currentGame.rating}</span>
+            `
+            document.getElementById('modal-reviews').textContent = `(${currentGame.reviews.toLocaleString('pt-BR')} avaliações)`
+            
+            // Prices
+            document.getElementById('modal-price-standard').textContent = `R$ ${currentGame.price.toFixed(2).replace('.', ',')}`
+            document.getElementById('modal-price-deluxe').textContent = `R$ ${currentGame.deluxePrice.toFixed(2).replace('.', ',')}`
+            
+            // Reset selection
+            selectedEdition = null
+            document.getElementById('edition-standard').classList.remove('selected', 'border-[#22f3ff]')
+            document.getElementById('edition-deluxe').classList.remove('selected', 'border-[#c084fc]')
+            document.getElementById('edition-standard').classList.add('border-white/20')
+            document.getElementById('edition-deluxe').classList.add('border-2', 'border-[#c084fc]')
+            
+            // Show modal
+            document.getElementById('game-modal').classList.remove('hidden')
+            document.getElementById('game-modal').classList.add('flex')
+        }
+        
+        function hideGameModal() {
+            const modal = document.getElementById('game-modal')
+            modal.classList.remove('flex')
+            modal.classList.add('hidden')
+            selectedEdition = null
+        }
+        
+        // Select edition in modal
+        function selectEdition(element, edition) {
+            // Deselect both
+            document.getElementById('edition-standard').classList.remove('selected', 'border-[#22f3ff]')
+            document.getElementById('edition-deluxe').classList.remove('selected', 'border-[#c084fc]')
+            document.getElementById('edition-standard').classList.add('border-white/20')
+            document.getElementById('edition-deluxe').classList.add('border-2', 'border-[#c084fc]')
+            
+            // Select current
+            element.classList.add('selected')
+            if (edition === 'Padrão') {
+                element.classList.add('border-[#22f3ff]')
+                element.classList.remove('border-white/20')
+            } else {
+                element.classList.add('border-[#c084fc]')
+                element.classList.remove('border-2', 'border-[#c084fc]')
+            }
+            
+            selectedEdition = edition
+        }
+        
+        // Add selected edition from modal
+        function addSelectedEditionToCart() {
+            if (!currentGame) return
+            
+            const edition = selectedEdition || 'Padrão'
+            const price = edition === 'Deluxe' ? currentGame.deluxePrice : currentGame.price
+            
+            addToCart(currentGame.id, edition, price)
+            hideGameModal()
+        }
+        
+        // Quick add (standard edition)
+        function quickAddToCart(gameId, e) {
+            e.stopImmediatePropagation()
+            const game = games.find(g => g.id === gameId)
+            if (!game) return
+            
+            addToCart(gameId, 'Padrão', game.price)
+            
+            // Nice toast
+            showToast(`${game.title} (Padrão) adicionado ao carrinho!`)
+        }
+        
+        // Core cart functions
+        function addToCart(gameId, edition, price) {
+            const game = games.find(g => g.id === gameId)
+            if (!game) return
+            
+            // Check if already exists (same game + edition)
+            const existingIndex = cart.findIndex(item => 
+                item.gameId === gameId && item.edition === edition
+            )
+            
+            if (existingIndex !== -1) {
+                cart[existingIndex].qty++
+            } else {
+                cart.push({
+                    id: Date.now(),
+                    gameId: gameId,
+                    title: game.title,
+                    edition: edition,
+                    price: price,
+                    qty: 1
+                })
+            }
+            
+            updateCartCount()
+            
+            // Animate cart icon
+            const cartIcon = document.querySelector('#cart-count').parentElement
+            cartIcon.classList.add('scale-125')
+            setTimeout(() => {
+                cartIcon.classList.remove('scale-125')
+            }, 200)
+        }
+        
+        function updateCartCount() {
+            const countEl = document.getElementById('cart-count')
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0)
+            countEl.textContent = totalItems
+        }
+        
+        function showCart() {
+            renderCart()
+            const modal = document.getElementById('cart-modal')
+            modal.classList.remove('hidden')
+            modal.classList.add('flex')
+        }
+        
+        function hideCart() {
+            const modal = document.getElementById('cart-modal')
+            modal.classList.remove('flex')
+            modal.classList.add('hidden')
+        }
+        
+        function renderCart() {
+            const container = document.getElementById('cart-items')
+            container.innerHTML = ''
+            
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-64 text-center">
+                        <i class="fa-solid fa-shopping-cart text-5xl text-white/20 mb-4"></i>
+                        <p class="text-white/60">Seu carrinho está vazio</p>
+                        <button onclick="hideCart()" class="mt-6 text-sm underline">Explorar jogos</button>
+                    </div>
+                `
+                document.getElementById('cart-total').textContent = 'R$ 0,00'
+                return
+            }
+            
+            let total = 0
+            
+            cart.forEach((item, index) => {
+                total += item.price * item.qty
+                
+                const itemEl = document.createElement('div')
+                itemEl.className = `flex gap-4 bg-zinc-950 border border-white/10 p-4 rounded-2xl`
+                
+                itemEl.innerHTML = `
+                    <div class="flex-1 min-w-0">
+                        <div class="font-semibold">${item.title}</div>
+                        <div class="text-xs text-[#c084fc]">${item.edition} Edition</div>
+                        
+                        <div class="flex items-center justify-between mt-4">
+                            <div class="flex items-center border border-white/20 rounded-xl">
+                                <button onclick="changeCartQty(${index}, -1)" class="px-3 py-1 text-lg leading-none hover:bg-white/10 rounded-l-xl">-</button>
+                                <div class="px-3 font-mono text-sm">${item.qty}</div>
+                                <button onclick="changeCartQty(${index}, 1)" class="px-3 py-1 text-lg leading-none hover:bg-white/10 rounded-r-xl">+</button>
+                            </div>
+                            
+                            <div class="text-right">
+                                <div class="font-display font-bold">R$ ${(item.price * item.qty).toFixed(2).replace('.', ',')}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <button onclick="removeFromCart(${index})" class="text-red-400 hover:text-red-500 p-1">
+                            <i class="fa-solid fa-trash text-sm"></i>
+                        </button>
+                    </div>
+                `
+                container.appendChild(itemEl)
+            })
+            
+            document.getElementById('cart-total').innerHTML = `R$ ${total.toFixed(2).replace('.', ',')}`
+        }
+        
+        function changeCartQty(index, delta) {
+            cart[index].qty += delta
+            
+            if (cart[index].qty < 1) cart[index].qty = 1
+            
+            renderCart()
+            updateCartCount()
+        }
+        
+        function removeFromCart(index) {
+            cart.splice(index, 1)
+            renderCart()
+            updateCartCount()
+        }
+        
+        function checkout() {
+            if (cart.length === 0) return
+            
+            hideCart()
+            
+            // Generate fake order number
+            const orderNum = 'NX-' + Math.floor(100000 + Math.random() * 900000)
+            document.getElementById('order-number').textContent = orderNum
+            
+            // Show success
+            setTimeout(() => {
+                document.getElementById('success-modal').classList.remove('hidden')
+                document.getElementById('success-modal').classList.add('flex')
+                
+                // Confetti
+                launchConfetti()
+                
+                // Clear cart
+                cart = []
+                updateCartCount()
+            }, 300)
+        }
+        
+        function hideSuccessModal() {
+            const modal = document.getElementById('success-modal')
+            modal.classList.remove('flex')
+            modal.classList.add('hidden')
+        }
+        
+        // Simple confetti
+        function launchConfetti() {
+            const colors = ['#22f3ff', '#c084fc', '#ffffff']
+            const container = document.body
+            
+            for (let i = 0; i < 80; i++) {
+                const particle = document.createElement('div')
+                particle.className = 'particle'
+                particle.style.left = Math.random() * 100 + 'vw'
+                particle.style.top = '-20px'
+                particle.style.width = (Math.random() * 8 + 6) + 'px'
+                particle.style.height = particle.style.width
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)]
+                particle.style.opacity = Math.random() * 0.8 + 0.4
+                particle.style.zIndex = '9999'
+                
+                container.appendChild(particle)
+                
+                const duration = Math.random() * 2500 + 2200
+                const xDrift = (Math.random() - 0.5) * 180
+                
+                particle.animate([
+                    { 
+                        transform: `translateY(0) translateX(0)`,
+                        opacity: particle.style.opacity 
+                    },
+                    { 
+                        transform: `translateY(${window.innerHeight + 100}px) translateX(${xDrift}px)`,
+                        opacity: 0 
+                    }
+                ], {
+                    duration: duration,
+                    easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)'
+                }).onfinish = () => {
+                    particle.remove()
+                }
+            }
+        }
+        
+        // Toast notification
+        function showToast(message) {
+            const toast = document.createElement('div')
+            toast.className = `toast fixed bottom-6 right-6 bg-zinc-900 border border-[#22f3ff]/30 text-white px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-x-3 z-[90]`
+            toast.innerHTML = `
+                <i class="fa-solid fa-check-circle text-[#22f3ff]"></i>
+                <span class="font-medium">${message}</span>
+            `
+            document.body.appendChild(toast)
+            
+            setTimeout(() => {
+                toast.style.transition = 'all 0.3s ease'
+                toast.style.opacity = '0'
+                setTimeout(() => toast.remove(), 300)
+            }, 2400)
+        }
+        
+        // Contact form
+        function submitContactForm(e) {
+            e.preventDefault()
+            const btn = e.target.querySelector('button')
+            const originalText = btn.innerHTML
+            
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Enviando...`
+            btn.disabled = true
+            
+            setTimeout(() => {
+                btn.innerHTML = `Mensagem enviada!`
+                btn.classList.add('!bg-emerald-500')
+                
+                setTimeout(() => {
+                    e.target.reset()
+                    btn.innerHTML = originalText
+                    btn.disabled = false
+                    btn.classList.remove('!bg-emerald-500')
+                    showToast('Recebemos sua mensagem! Responderemos em breve.')
+                }, 1800)
+            }, 1400)
+        }
+        
+        // NexuxPass modal (fake premium subscription)
+        function showNexuxPassModal() {
+            const modalHTML = `
+                <div onclick="this.remove()" class="fixed inset-0 bg-black/80 z-[80] flex items-center justify-center p-4">
+                    <div onclick="event.stopImmediatePropagation()" class="modal bg-zinc-900 border border-white/10 rounded-3xl max-w-lg w-full p-9">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div class="flex items-center gap-x-3">
+                                    <i class="fa-solid fa-crown text-4xl text-[#c084fc]"></i>
+                                    <span class="font-display text-4xl tracking-tighter">NexuxPass</span>
+                                </div>
+                                <p class="text-[#c084fc] mt-1 font-medium">Assinatura Premium</p>
+                            </div>
+                            <button onclick="event.target.closest('.fixed').remove()" class="text-3xl leading-none text-white/40">×</button>
+                        </div>
+                        
+                        <div class="my-8">
+                            <div class="text-6xl font-display font-bold">R$ 29<span class="text-3xl align-super">,90</span><span class="text-lg font-normal text-white/50">/mês</span></div>
+                        </div>
+                        
+                        <ul class="space-y-3 mb-8 text-sm">
+                            <li class="flex gap-3"><i class="fa-solid fa-check text-emerald-400 mt-1"></i> 15% de desconto em todos os jogos</li>
+                            <li class="flex gap-3"><i class="fa-solid fa-check text-emerald-400 mt-1"></i> Acesso antecipado a lançamentos</li>
+                            <li class="flex gap-3"><i class="fa-solid fa-check text-emerald-400 mt-1"></i> Skins e conteúdos exclusivos todo mês</li>
+                            <li class="flex gap-3"><i class="fa-solid fa-check text-emerald-400 mt-1"></i> Entrada em eventos e betas exclusivos</li>
+                        </ul>
+                        
+                        <button onclick="subscribeNexuxPass(this)" class="w-full py-4 rounded-3xl bg-gradient-to-r from-[#c084fc] to-[#22f3ff] text-zinc-950 font-bold text-lg">
+                            Assinar agora
+                        </button>
+                        <p class="text-center text-xs text-white/50 mt-4">Cancele a qualquer momento. Sem fidelidade.</p>
+                    </div>
+                </div>
+            `
+            document.body.insertAdjacentHTML('beforeend', modalHTML)
+        }
+        
+        function subscribeNexuxPass(element) {
+            element.innerHTML = `<i class="fa-solid fa-check mr-2"></i> Assinatura ativada!`
+            element.disabled = true
+            
+            setTimeout(() => {
+                element.closest('.fixed').remove()
+                showToast('Bem-vindo ao NexuxPass! Aproveite seus benefícios.')
+            }, 1400)
+        }
+        
+        // Initialize everything
+        function initializeSite() {
+            initTailwind()
+            
+            // Render initial games
+            renderGames()
+            
+            // Initial cart count
+            updateCartCount()
+            
+            // Search on input
+            const searchInput = document.getElementById('search-input')
+            searchInput.addEventListener('input', filterGames)
+            
+            // Keyboard shortcut for cart (optional nice touch)
+            document.addEventListener('keydown', function(e) {
+                if (e.key === "?" && document.activeElement.tagName === "BODY") {
+                    e.preventDefault()
+                    const cartModal = document.getElementById('cart-modal')
+                    if (!cartModal.classList.contains('hidden')) {
+                        hideCart()
+                    } else {
+                        showCart()
+                    }
+                }
+            })
+            
+            // Demo: add one item to cart after 8 seconds (to show the feature)
+            setTimeout(() => {
+                // Uncomment if you want demo item
+                // const demoGame = games[0]
+                // addToCart(demoGame.id, 'Padrão', demoGame.price)
+                // showToast("Dica: Experimente adicionar alguns jogos ao carrinho!")
+            }, 8000)
+            
+            console.log('%c[NexuxPlay] Site carregado com sucesso. Pronto para a competição!', 'color:#22f3ff')
+        }
+        
+        // Boot
+        window.onload = initializeSite
+    </script>
+</body>
+</html>
